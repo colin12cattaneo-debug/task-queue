@@ -37,8 +37,10 @@ Per provare una copia locale: `claude --plugin-dir /percorso/di/task-queue`
 | `/queue remove <n>` | Rimuove un task |
 | `/queue clear` | Rimuove i task completati |
 
-Solo `/queue start` invia una richiesta a Claude. Agli altri comandi risponde il plugin.
-Claude Code mostra queste risposte sotto la scritta "blocked by hook": è normale.
+Nel terminale solo `/queue start` invia una richiesta a Claude; agli altri comandi risponde
+il plugin. Le app di Claude nascondono le risposte dei plugin, quindi lì le ripete Claude,
+con una piccola richiesta ogni volta.
+Il terminale mostra queste risposte sotto la scritta "blocked by hook": è normale.
 
 La coda è un file Markdown, `.claude/task-queue.md`, modificabile anche a mano:
 `[ ]` in attesa, `[~]` in corso, `[x]` completato, `[!]` fallito.

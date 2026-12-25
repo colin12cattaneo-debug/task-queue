@@ -1,6 +1,6 @@
 {
   "name": "task-queue",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Queue up tasks: when Claude finishes one, it starts the next. Works with Claude Code's own wait-and-continue at the 5-hour usage limit.",
   "license": "MIT",
   "keywords": [

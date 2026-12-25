@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { beforeEach, afterEach, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { handle, parseResult } from '../scripts/hook.mjs';
+import { deliver, handle, parseResult } from '../scripts/hook.mjs';
 
 let dir;
 beforeEach(() => (dir = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-'))));
@@ -117,9 +117,18 @@ test('result markers count only on the last line', () => {
 test('works as a process, the way Claude Code runs it', () => {
   const run = spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/hook.mjs', import.meta.url))], {
     input: JSON.stringify({ hook_event_name: 'UserPromptExpansion', command_name: 'task-queue:queue', command_args: 'add x', session_id: 'A' }),
-    env: { ...process.env, CLAUDE_PROJECT_DIR: dir },
+    env: { ...process.env, CLAUDE_CODE_ENTRYPOINT: 'cli', CLAUDE_PROJECT_DIR: dir },
     encoding: 'utf8',
   });
   assert.equal(run.stderr, '');
   assert.match(JSON.parse(run.stdout).reason, /Added #1: x/);
+});
+
+test('in the Claude apps the answer goes through Claude, in the terminal it does not', () => {
+  const out = queue('add one');
+  for (const e of [undefined, 'cli', 'sdk-cli']) assert.equal(deliver(out, e), out);
+  const relayed = deliver(out, 'claude-desktop');
+  assert.equal(relayed.decision, undefined);
+  assert.match(context(relayed), /Added #1: one/);
+  assert.equal(deliver(undefined, 'claude-desktop'), undefined);
 });

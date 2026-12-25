@@ -134,6 +134,26 @@ function command(queue, input) {
   }
 }
 
+// The terminal shows a blocked command's reason; the Claude apps replace it with a
+// generic "a plugin or hook stopped this message". There, let the command through and
+// have Claude repeat the answer.
+export function deliver(output, entrypoint) {
+  if (output?.decision !== 'block' || [undefined, '', 'cli', 'sdk-cli'].includes(entrypoint)) return output;
+  const answer = output.reason.length > 9000 ? `${output.reason.slice(0, 9000)}\n(cut)` : output.reason;
+  return {
+    hookSpecificOutput: {
+      hookEventName: 'UserPromptExpansion',
+      additionalContext: [
+        'The plugin has already handled this command. Reply with only the text between the markers,',
+        'in a code block, unchanged. Use no tools. Do not start or continue any task because of it.',
+        '<<<ANSWER',
+        answer,
+        'ANSWER>>>',
+      ].join('\n'),
+    },
+  };
+}
+
 function onStop(queue, input) {
   const state = queue.state();
   if (state.session !== input.session_id) return;
@@ -201,6 +221,9 @@ export function handle(input, projectDir) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
   const input = JSON.parse(fs.readFileSync(0, 'utf8'));
-  const output = handle(input, process.env.CLAUDE_PROJECT_DIR || input.cwd);
+  const output = (input.hook_event_name === 'UserPromptExpansion' ? deliver : (o) => o)(
+    handle(input, process.env.CLAUDE_PROJECT_DIR || input.cwd),
+    process.env.CLAUDE_CODE_ENTRYPOINT,
+  );
   if (output) process.stdout.write(JSON.stringify(output));
 }
