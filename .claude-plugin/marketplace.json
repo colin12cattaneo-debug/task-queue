@@ -1,0 +1,12 @@
+{
+  "name": "task-queue",
+  "description": "A task queue for Claude Code",
+  "owner": { "name": "colin12cattaneo-debug" },
+  "plugins": [
+    {
+      "name": "task-queue",
+      "source": "./",
+      "description": "Queue up tasks: when Claude finishes one, it starts the next."
+    }
+  ]
+}
